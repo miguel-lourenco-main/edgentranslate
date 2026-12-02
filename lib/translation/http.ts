@@ -12,6 +12,7 @@ export interface RequestJsonOptions {
 
 /** fetch + JSON with a timeout and classified errors. */
 export async function requestJson<T>(url: string, options: RequestJsonOptions): Promise<T> {
+  // Abort on whichever fires first: the timeout or the caller's cancel signal.
   const signals = [AbortSignal.timeout(options.timeoutMs)];
   if (options.signal) signals.push(options.signal);
 
@@ -30,6 +31,7 @@ export async function requestJson<T>(url: string, options: RequestJsonOptions): 
     throw classifyFetchError(error, url, options.hints, options.signal);
   }
 
+  // Read as text first so a non-JSON body (e.g. an HTML error page) can be quoted in the error.
   let text: string;
   try {
     text = await response.text();

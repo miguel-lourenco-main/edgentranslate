@@ -19,6 +19,8 @@ function pickLanguageFromAcceptLanguage(value: string | null | undefined) {
   return first.split('-')[0] ?? DEFAULT_LANGUAGE;
 }
 
+// Builds a fresh i18next instance per request; the language comes from the "lang" cookie,
+// falling back to the Accept-Language header, then DEFAULT_LANGUAGE.
 export async function createI18nServerInstance(): Promise<I18nServerInstance> {
   const cookieStore = await cookies();
   const headerStore = await headers();

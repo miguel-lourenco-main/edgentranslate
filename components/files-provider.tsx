@@ -35,6 +35,8 @@ export function LandingPageFilesProvider({ children }: LandingPageFilesProviderP
   const [landingWorkflowSavedAt, setLandingWorkflowSavedAt] = React.useState<number | null>(null)
 
   React.useEffect(() => {
+    // Restore any saved landing-page upload on mount; "cancelled" stops late results from
+    // updating state after unmount.
     let cancelled = false
 
     async function hydrate() {
@@ -66,6 +68,7 @@ export function LandingPageFilesProvider({ children }: LandingPageFilesProviderP
         landingWorkflowSavedAt,
         setLandingPageFiles,
         saveLandingWorkflow: async (input) => {
+          // Update React state first so the UI reflects the change immediately, then persist.
           setLandingPageFiles(input.files)
           setLandingTargetLanguage(input.targetLanguage)
           setLandingWorkflowSavedAt(Date.now())

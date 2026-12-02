@@ -34,6 +34,7 @@ export async function listOpenAICompatibleModels(baseUrl: string, apiKey?: strin
     timeoutMs: 10_000,
     hints: { serverName: 'the server', hasApiKey: Boolean(apiKey) },
   });
+  // Non-standard servers may omit "data"; treat that as an empty list rather than an error.
   const models = Array.isArray(data.data) ? data.data.map(m => m.id) : [];
   return { models, endpoint: '/models', latencyMs: Date.now() - started };
 }
