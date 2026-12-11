@@ -76,6 +76,7 @@ export class OpenAICompatibleProvider implements TranslationProvider {
 
   async translate(request: TranslateChunkRequest): Promise<TranslateChunkResult> {
     const { system, user } = buildTranslationMessages(request);
+    // Non-streaming: the whole completion arrives in one JSON body.
     const data = await requestJson<ChatCompletionResponse>(`${this.baseUrl}/chat/completions`, {
       method: 'POST',
       headers: authHeaders(this.apiKey),

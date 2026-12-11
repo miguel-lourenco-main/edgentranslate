@@ -23,6 +23,7 @@ export async function createI18nServerInstance(): Promise<I18nServerInstance> {
   const cookieStore = await cookies();
   const headerStore = await headers();
 
+  // An explicit `lang` cookie wins over the browser's Accept-Language header.
   const language = normalizeLanguage(
     cookieStore.get('lang')?.value ??
       pickLanguageFromAcceptLanguage(headerStore.get('accept-language')) ??
@@ -37,7 +38,9 @@ export async function createI18nServerInstance(): Promise<I18nServerInstance> {
     defaultNS: DEFAULT_NAMESPACE,
     ns: [...NAMESPACES],
     resources,
+    // React already escapes output, so i18next must not escape interpolated values again.
     interpolation: { escapeValue: false },
+    // Missing or empty translations fall back to DEFAULT_LANGUAGE instead of rendering blank.
     returnNull: false,
     returnEmptyString: false,
   });

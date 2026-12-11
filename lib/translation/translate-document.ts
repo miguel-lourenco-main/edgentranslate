@@ -60,7 +60,9 @@ function needsTranslation(text: string, format: DocumentFormat): boolean {
  */
 export async function translateDocument(options: TranslateDocumentOptions): Promise<TranslateDocumentResult> {
   const chunks = chunkDocument(options.text, options.maxChunkChars ?? DEFAULT_MAX_CHUNK_CHARS);
+  // Default size of the previous-chunk context when the caller does not set one.
   const contextChars = options.contextChars ?? 600;
+  // Only chunks sent to the provider are counted here; pass-through chunks are not.
   const translatable = chunks.filter(c => needsTranslation(c.text, options.format)).length;
 
   const usage: TokenUsage = { inputTokens: 0, outputTokens: 0 };
@@ -70,6 +72,7 @@ export async function translateDocument(options: TranslateDocumentOptions): Prom
 
   for (const chunk of chunks) {
     if (options.signal?.aborted) throw cancelledError();
+    // Pass-through chunks are not sent and do not replace the context from the last translated chunk.
     if (!needsTranslation(chunk.text, options.format)) {
       translations.push(chunk.text);
       continue;
