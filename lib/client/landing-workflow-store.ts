@@ -16,6 +16,8 @@ type StoredLandingWorkflow = {
   files: StoredWorkflowFile[];
 };
 
+// Persists the picked files and target language so the landing workflow survives a reload.
+// Files are stored as raw bytes plus metadata and rebuilt as File objects on load.
 export async function saveLandingWorkflow(input: {
   files: File[];
   targetLanguage: string | null;
@@ -45,6 +47,7 @@ export async function loadLandingWorkflow(): Promise<{
   files: File[];
 } | null> {
   const payload = await idbGet<StoredLandingWorkflow>(KEY);
+  // Missing or unknown-version payloads are ignored rather than migrated.
   if (!payload || payload.version !== 1) return null;
 
   const files = payload.files.map(

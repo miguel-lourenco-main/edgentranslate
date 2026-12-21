@@ -3,6 +3,7 @@ import { MAX_PAGES_SUBSCRIPTION } from '~/lib/constants';
 import { z } from "zod";
 import { LineItemSchema, ProductSchema, TierSchema } from "~/lib/schemas/create-billing-schema";
 
+// Keeps a page count inside the selectable range; the 5–50 gap is not offered, so the last valid value is kept.
 export const validatePageCount = (value: number, lastValidValue: number) => {
   // If we're in the forbidden range (5-50)
   if (value > 5 && value < 50) {
@@ -14,10 +15,12 @@ export const validatePageCount = (value: number, lastValidValue: number) => {
   return Math.min(Math.max(5, value), MAX_PAGES_SUBSCRIPTION);
 };
 
+// Maps a page count to a 0–1 slider position on a log scale from 5 to MAX_PAGES_SUBSCRIPTION.
 export const valueToSliderPosition = (value: number) => {
   return Math.log(value / 5) / Math.log(MAX_PAGES_SUBSCRIPTION / 5);
 };
 
+// Inverse of valueToSliderPosition, rounded to a whole page count.
 export const sliderPositionToValue = (position: number) => {
   return Math.round(5 * Math.pow(MAX_PAGES_SUBSCRIPTION / 5, position));
 };
@@ -89,6 +92,8 @@ function convertLineItemToTiers(lineItem: z.infer<typeof LineItemSchema>): Stand
   }];
 }
 
+// Resolves the product for a page count and the tier that applies at the chosen interval.
+// index is -1 when no product, plan or tier matches.
 export function getBillingInfoForPageCount(products: z.infer<typeof ProductSchema>[], pageCount: number, selectedInterval?: string) {
   const product = products.find(p => p.name === determinePlan(pageCount));
   
@@ -100,6 +105,7 @@ export function getBillingInfoForPageCount(products: z.infer<typeof ProductSchem
   const primaryLineItem = plan.lineItems[0];
   const tiers = convertLineItemToTiers(primaryLineItem);
   
+  // Tiers are ordered by upper bound; the first one that covers pageCount wins.
   let tierIndex = -1;
   const tier = tiers.find((t, index) => {
     if (t.upTo === 'unlimited' || pageCount <= t.upTo) {

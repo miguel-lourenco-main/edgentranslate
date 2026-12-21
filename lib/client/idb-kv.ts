@@ -23,6 +23,7 @@ function openDb(): Promise<IDBDatabase> {
   });
 }
 
+/** Opens the DB, runs one request in a transaction of the given mode, and rejects on any failure. */
 function withStore<T>(
   mode: IDBTransactionMode,
   fn: (store: IDBObjectStore) => IDBRequest<T>,
